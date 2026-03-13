@@ -11,6 +11,7 @@ from config import settings
 from logger import setup_logging, get_logger
 from services.database import create_db_pool, close_db_pool
 from routers.auth import router as auth_router
+from routers.prompt import router as prompt_router
 from routers.upload import router as upload_router
 from limiter import limiter
 from error import setup_error_handlers
@@ -84,6 +85,7 @@ app.add_middleware(
 
 # Register routers
 app.include_router(auth_router)
+app.include_router(prompt_router)
 app.include_router(upload_router)
 
 

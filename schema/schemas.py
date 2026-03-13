@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, ConfigDict, field_validator, EmailStr
-from typing import Optional
+from typing import Optional, List
 
 from schema.response import (
     BaseResponse,
@@ -304,6 +304,117 @@ class UpdateProfileResponse(BaseResponse):
     )
 
 
+# ==================== PROMPT SCHEMAS ====================
+
+
+class FileAttachment(BaseModel):
+    """File attachment metadata with S3 URL."""
+    file_name: str = Field(
+        ...,
+        min_length=1,
+        max_length=500,
+        description="File name",
+        examples=["reference.jpg"],
+    )
+    file_url: str = Field(
+        ...,
+        min_length=1,
+        max_length=1000,
+        description="S3 URL to access the file",
+        examples=["https://bucket.s3.amazonaws.com/uploads/attachments/user-id/reference.jpg"],
+    )
+    mime_type: str = Field(
+        ...,
+        description="MIME type of the file",
+        examples=["image/jpeg"],
+    )
+    size: Optional[int] = Field(
+        default=None,
+        ge=0,
+        description="File size in bytes",
+        examples=[1024],
+    )
+
+    @field_validator("file_name")
+    @classmethod
+    def validate_file_name(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("File name cannot be empty")
+        return v
+
+    @field_validator("file_url")
+    @classmethod
+    def validate_file_url(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("File URL cannot be empty")
+        return v
+
+    @field_validator("mime_type")
+    @classmethod
+    def validate_mime_type(cls, v: str) -> str:
+        from services.s3_service import ALLOWED_FILE_TYPES
+        v = v.strip().lower()
+        if v not in ALLOWED_FILE_TYPES:
+            raise ValueError(f"Unsupported file type '{v}'. Allowed: {', '.join(ALLOWED_FILE_TYPES)}")
+        return v
+
+
+class QuickPromptRequest(BaseModel):
+    """Request body for quick prompt generation."""
+    query: str = Field(
+        ...,
+        min_length=1,
+        max_length=2000,
+        description="User's simple idea/concept to transform into a detailed prompt",
+        examples=["A cat walking on a beach at sunset"],
+    )
+    attachments: Optional[List[FileAttachment]] = Field(
+        default=[],
+        description="Optional file attachments (images/PDFs) as S3 URLs for context",
+        examples=[[{"file_name": "reference.jpg", "file_url": "https://bucket.s3.amazonaws.com/uploads/attachments/user-id/reference.jpg", "mime_type": "image/jpeg", "size": 1024}]],
+    )
+
+    @field_validator("query")
+    @classmethod
+    def validate_query(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Query cannot be empty")
+        return v
+
+
+class GeneratePromptData(BaseModel):
+    """Generated prompt response data."""
+    prompt_id: str = Field(..., description="Unique prompt history UUID", examples=["a1b2c3d4-5678-90ab-cdef-1234567890ab"])
+    response: dict = Field(..., description="Generated prompt response from Gemini as JSONB")
+    prompt_type: str = Field(..., description="Type of prompt generated", examples=["video"])
+    input_tokens: int = Field(default=0, description="Input tokens used", examples=[150])
+    output_tokens: int = Field(default=0, description="Output tokens used", examples=[350])
+
+
+class GeneratePromptResponse(BaseResponse):
+    """Response returned after generating a prompt."""
+    data: GeneratePromptData = Field(..., description="Generated prompt data")
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "success": True,
+                "message": "Prompt generated successfully",
+                "data": {
+                    "prompt_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+                    "response": {"content": "A cinematic wide shot captures a golden retriever walking along a pristine beach at sunset..."},
+                    "prompt_type": "video",
+                    "input_tokens": 150,
+                    "output_tokens": 350,
+                },
+            }
+        }
+    )
+
+
 # ==================== UPLOAD SCHEMAS ====================
 
 
@@ -329,6 +440,77 @@ class PresignedUploadResponse(BaseResponse):
                     "fields": {"key": "uploads/attachments/...", "Content-Type": "application/pdf"},
                     "object_key": "uploads/attachments/user-id/file.pdf",
                     "file_url": "https://bucket.s3.region.amazonaws.com/uploads/attachments/user-id/file.pdf",
+                },
+            }
+        }
+    )
+
+
+# ==================== PROMPT HISTORY SCHEMAS ====================
+
+
+class PromptHistoryItem(BaseModel):
+    """Single prompt history item."""
+    prompt_id: str = Field(..., description="Unique prompt UUID", examples=["a1b2c3d4-5678-90ab-cdef-1234567890ab"])
+    query: str = Field(..., description="User's original query", examples=["A cat walking on a beach at sunset"])
+    prompt_type: str = Field(..., description="Type of prompt generated", examples=["video"])
+    response: dict = Field(..., description="Generated prompt response from Gemini as JSONB")
+    attachments: Optional[List] = Field(default=[], description="File attachments used for context")
+    input_tokens: int = Field(default=0, description="Input tokens used", examples=[150])
+    output_tokens: int = Field(default=0, description="Output tokens used", examples=[350])
+    created_at: Optional[str] = Field(None, description="ISO 8601 timestamp of prompt creation", examples=["2025-01-15T10:30:00"])
+
+
+class PromptHistoryListResponse(BaseResponse):
+    """Paginated list of user's generated prompts."""
+    data: List[PromptHistoryItem] = Field(..., description="List of prompt history items")
+    total: int = Field(..., description="Total number of prompts", examples=[10])
+    limit: int = Field(..., description="Items per page", examples=[50])
+    offset: int = Field(..., description="Number of items skipped", examples=[0])
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "success": True,
+                "message": "Prompt history retrieved successfully",
+                "data": [
+                    {
+                        "prompt_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+                        "query": "A cat walking on a beach at sunset",
+                        "prompt_type": "video",
+                        "response": {"content": "A cinematic wide shot captures a golden retriever..."},
+                        "attachments": [],
+                        "input_tokens": 150,
+                        "output_tokens": 350,
+                        "created_at": "2025-01-15T10:30:00",
+                    }
+                ],
+                "total": 10,
+                "limit": 50,
+                "offset": 0,
+            }
+        }
+    )
+
+
+class PromptHistoryDetailResponse(BaseResponse):
+    """Response with single prompt history detail."""
+    data: PromptHistoryItem = Field(..., description="Prompt history detail")
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "success": True,
+                "message": "Prompt retrieved successfully",
+                "data": {
+                    "prompt_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
+                    "query": "A cat walking on a beach at sunset",
+                    "prompt_type": "video",
+                    "response": {"content": "A cinematic wide shot captures a golden retriever..."},
+                    "attachments": [],
+                    "input_tokens": 150,
+                    "output_tokens": 350,
+                    "created_at": "2025-01-15T10:30:00",
                 },
             }
         }
