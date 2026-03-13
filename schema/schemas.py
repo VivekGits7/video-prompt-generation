@@ -304,6 +304,29 @@ class UpdateProfileResponse(BaseResponse):
     )
 
 
+# ==================== GEMINI STRUCTURED OUTPUT SCHEMAS ====================
+# These are passed as response_schema to Gemini for structured JSON output
+
+
+class ClipItem(BaseModel):
+    """Individual video clip with fixed 8-second duration.
+    Used as Gemini structured output schema."""
+    clip_number: int = Field(..., ge=1, description="Sequential clip number starting from 1")
+    start_second: int = Field(..., ge=0, description="When this clip begins in seconds")
+    end_second: int = Field(..., ge=8, description="When this clip ends in seconds")
+    duration_seconds: int = Field(8, description="Clip duration: MUST be exactly 8 seconds")
+    video_prompt: str = Field(..., min_length=1, description="Complete detailed Veo prompt for this clip (150-250 words)")
+    video_negative_prompt: str = Field(..., description="Negative prompt listing unwanted elements to avoid")
+    continuity_note: str = Field(..., description="Continuity note for clips 2+. Describes objects, character states, environmental state. For clip 1 this will be ignored.")
+
+
+class ClipsResponse(BaseModel):
+    """AI-generated clip structure for video. Used as Gemini structured output schema."""
+    total_duration_seconds: int = Field(..., ge=8, description="Total video duration in seconds (must be multiple of 8)")
+    total_clips: int = Field(..., ge=1, description="Number of clips (total_duration_seconds / 8)")
+    clips: List[ClipItem] = Field(..., description="List of clips, each exactly 8 seconds long")
+
+
 # ==================== PROMPT SCHEMAS ====================
 
 
@@ -375,6 +398,13 @@ class QuickPromptRequest(BaseModel):
         description="Optional file attachments (images/PDFs) as S3 URLs for context",
         examples=[[{"file_name": "reference.jpg", "file_url": "https://bucket.s3.amazonaws.com/uploads/attachments/user-id/reference.jpg", "mime_type": "image/jpeg", "size": 1024}]],
     )
+    video_duration: int = Field(
+        default=8,
+        ge=8,
+        le=600,
+        description="Total video duration in seconds (must be multiple of 8, max 600). Only used for video prompts.",
+        examples=[8, 16, 24],
+    )
 
     @field_validator("query")
     @classmethod
@@ -384,12 +414,21 @@ class QuickPromptRequest(BaseModel):
             raise ValueError("Query cannot be empty")
         return v
 
+    @field_validator("video_duration")
+    @classmethod
+    def validate_video_duration(cls, v: int) -> int:
+        if v % 8 != 0:
+            # Round up to nearest multiple of 8
+            v = ((v + 7) // 8) * 8
+        return v
+
 
 class GeneratePromptData(BaseModel):
     """Generated prompt response data."""
     prompt_id: str = Field(..., description="Unique prompt history UUID", examples=["a1b2c3d4-5678-90ab-cdef-1234567890ab"])
-    response: dict = Field(..., description="Generated prompt response from Gemini as JSONB")
+    response: dict = Field(..., description="Generated prompt response. For video: structured clips JSON. For image: {content: prompt_text}")
     prompt_type: str = Field(..., description="Type of prompt generated", examples=["video"])
+    video_duration: Optional[int] = Field(default=None, description="Video duration in seconds (only for video prompts)", examples=[24])
     input_tokens: int = Field(default=0, description="Input tokens used", examples=[150])
     output_tokens: int = Field(default=0, description="Output tokens used", examples=[350])
 
@@ -405,10 +444,25 @@ class GeneratePromptResponse(BaseResponse):
                 "message": "Prompt generated successfully",
                 "data": {
                     "prompt_id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
-                    "response": {"content": "A cinematic wide shot captures a golden retriever walking along a pristine beach at sunset..."},
+                    "response": {
+                        "total_duration_seconds": 24,
+                        "total_clips": 3,
+                        "clips": [
+                            {
+                                "clip_number": 1,
+                                "start_second": 0,
+                                "end_second": 8,
+                                "duration_seconds": 8,
+                                "video_prompt": "Cinematic medium shot with slow dolly in...",
+                                "video_negative_prompt": "blurry, low quality, distorted faces...",
+                                "continuity_note": ""
+                            }
+                        ]
+                    },
                     "prompt_type": "video",
+                    "video_duration": 24,
                     "input_tokens": 150,
-                    "output_tokens": 350,
+                    "output_tokens": 3500,
                 },
             }
         }
@@ -454,6 +508,7 @@ class PromptHistoryItem(BaseModel):
     prompt_id: str = Field(..., description="Unique prompt UUID", examples=["a1b2c3d4-5678-90ab-cdef-1234567890ab"])
     query: str = Field(..., description="User's original query", examples=["A cat walking on a beach at sunset"])
     prompt_type: str = Field(..., description="Type of prompt generated", examples=["video"])
+    video_duration: Optional[int] = Field(default=None, description="Video duration in seconds (only for video prompts)", examples=[24])
     response: dict = Field(..., description="Generated prompt response from Gemini as JSONB")
     attachments: Optional[List] = Field(default=[], description="File attachments used for context")
     input_tokens: int = Field(default=0, description="Input tokens used", examples=[150])

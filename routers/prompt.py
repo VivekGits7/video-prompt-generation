@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends, Request, Query
 
 from models.auth import User, get_current_user
 from models.prompt import PromptHistory
-from services.gemini_service import generate_prompt
+from services.gemini_service import generate_video_prompt, generate_image_prompt
 from limiter import limiter
 from logger import get_logger
 from error import AppException, BadRequestException, NotFoundException, validate_uuid
@@ -56,6 +56,7 @@ async def generate_prompt_endpoint(
     Generate a detailed prompt from a simple idea and save to history.
 
     - **query** (str, required): Simple idea/concept (1-2000 chars)
+    - **video_duration** (int, optional): Video duration in seconds (multiple of 8, max 600). Default: `8`. Only used for video prompts.
     - **prompt_type** (query, optional): Values: `video`, `image`. Default: `video`
     - **attachments** (list, optional): File attachments (images/PDFs) as S3 URLs for context
     """
@@ -70,15 +71,23 @@ async def generate_prompt_endpoint(
         if data.attachments:
             attachment_dicts = [a.model_dump() for a in data.attachments]
 
-        # Generate prompt (standalone — no history context)
-        result = await generate_prompt(
-            query=data.query,
-            prompt_type=prompt_type,
-            attachments=attachment_dicts,
-        )
-
-        # Build response JSONB
-        response_data = {"content": result["content"]}
+        if prompt_type == "video":
+            # Generate structured video prompt (ClipsResponse)
+            clips_response, input_tokens, output_tokens = await generate_video_prompt(
+                query=data.query,
+                video_duration=data.video_duration,
+                attachments=attachment_dicts,
+            )
+            response_data = clips_response.model_dump()
+            video_duration = data.video_duration
+        else:
+            # Generate plain text image prompt
+            prompt_text, input_tokens, output_tokens = await generate_image_prompt(
+                query=data.query,
+                attachments=attachment_dicts,
+            )
+            response_data = {"content": prompt_text}
+            video_duration = None
 
         # Save to prompt history
         prompt_entry = await PromptHistory.create(
@@ -87,8 +96,9 @@ async def generate_prompt_endpoint(
             prompt_type=prompt_type,
             response=response_data,
             attachments=attachment_dicts,
-            input_tokens=result["input_tokens"],
-            output_tokens=result["output_tokens"],
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            video_duration=video_duration,
         )
 
         return GeneratePromptResponse(
@@ -98,8 +108,9 @@ async def generate_prompt_endpoint(
                 prompt_id=str(prompt_entry.prompt_id),
                 response=response_data,
                 prompt_type=prompt_type,
-                input_tokens=result["input_tokens"],
-                output_tokens=result["output_tokens"],
+                video_duration=video_duration,
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
             ),
         )
     except (HTTPException, AppException):
@@ -147,6 +158,7 @@ async def get_prompt_history(
                     prompt_id=str(p.prompt_id),
                     query=p.query,
                     prompt_type=p.prompt_type,
+                    video_duration=p.video_duration,
                     response=p.response if isinstance(p.response, dict) else {},
                     attachments=p.attachments if isinstance(p.attachments, list) else [],
                     input_tokens=p.input_tokens,
@@ -212,6 +224,7 @@ async def get_prompt_detail(
                 prompt_id=str(prompt.prompt_id),
                 query=prompt.query,
                 prompt_type=prompt.prompt_type,
+                video_duration=prompt.video_duration,
                 response=prompt.response if isinstance(prompt.response, dict) else {},
                 attachments=prompt.attachments if isinstance(prompt.attachments, list) else [],
                 input_tokens=prompt.input_tokens,

@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS prompt_history (
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     query TEXT NOT NULL,
     prompt_type VARCHAR(10) NOT NULL DEFAULT 'video',
+    video_duration INT DEFAULT NULL,
     attachments JSONB DEFAULT '[]',
     response JSONB NOT NULL DEFAULT '{}',
     input_tokens INT DEFAULT 0,

@@ -13,6 +13,7 @@ class PromptHistory:
         self.user_id = kwargs.get("user_id")
         self.query = kwargs.get("query")
         self.prompt_type = kwargs.get("prompt_type", "video")
+        self.video_duration = kwargs.get("video_duration")
         self.input_tokens = kwargs.get("input_tokens", 0)
         self.output_tokens = kwargs.get("output_tokens", 0)
         self.created_at = kwargs.get("created_at")
@@ -73,11 +74,12 @@ class PromptHistory:
         attachments: Optional[List[dict]] = None,
         input_tokens: int = 0,
         output_tokens: int = 0,
+        video_duration: Optional[int] = None,
     ) -> Optional["PromptHistory"]:
         """Create a new prompt history entry."""
         query = """
-            INSERT INTO prompt_history (prompt_id, user_id, query, prompt_type, response, attachments, input_tokens, output_tokens, created_at)
-            VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8, NOW())
+            INSERT INTO prompt_history (prompt_id, user_id, query, prompt_type, video_duration, response, attachments, input_tokens, output_tokens, created_at)
+            VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8, $9, NOW())
             RETURNING *
         """
         response_json = json.dumps(response)
@@ -88,6 +90,7 @@ class PromptHistory:
             uuid.UUID(user_id) if isinstance(user_id, str) else user_id,
             query_text,
             prompt_type,
+            video_duration,
             response_json,
             attachments_json,
             input_tokens,
@@ -117,6 +120,7 @@ class PromptHistory:
             "user_id": str(self.user_id),
             "query": self.query,
             "prompt_type": self.prompt_type,
+            "video_duration": self.video_duration,
             "response": response,
             "attachments": attachments,
             "input_tokens": self.input_tokens,

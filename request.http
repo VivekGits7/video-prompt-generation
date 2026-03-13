@@ -112,7 +112,8 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "query": "A cat walking on a beach at sunset, 24 seconds",
+    "query": "A cat walking on a beach at sunset",
+    "video_duration": 24,
     "attachments": []
 }
 
@@ -131,7 +132,8 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "query": "Create a video based on this reference style, 16 seconds",
+    "query": "Create a video based on this reference style",
+    "video_duration": 16,
     "attachments": [
         {
             "file_name": "reference.jpg",
@@ -235,28 +237,43 @@ Authorization: Bearer {{token}}
 # 1. GENERATE A PROMPT:
 #    POST /api/prompt/generate?prompt_type=video
 #    Authorization: Bearer <token>
-#    Body: { query: "your idea here", attachments: [] }
+#    Body: { query: "your idea", video_duration: 24, attachments: [] }
 #
 #    prompt_type values: "video" | "image"
-#    - "video" generates clip-by-clip cinematic prompts (HTML formatted)
-#    - "image" generates a single comprehensive image prompt
+#    - "video" returns structured JSON with clip-by-clip prompts
+#    - "image" returns { content: "prompt text" }
 #
-#    Response:
+#    video_duration: total seconds (must be multiple of 8, max 600). Default: 8.
+#    Each clip is exactly 8 seconds. Duration / 8 = number of clips.
+#
+#    Video Response:
 #    {
-#      "success": true,
-#      "message": "Prompt generated successfully",
 #      "data": {
 #        "prompt_id": "uuid",
-#        "response": { "content": "<h1>Generated prompt HTML...</h1>" },
+#        "response": {
+#          "total_duration_seconds": 24,
+#          "total_clips": 3,
+#          "clips": [
+#            {
+#              "clip_number": 1,
+#              "start_second": 0,
+#              "end_second": 8,
+#              "duration_seconds": 8,
+#              "video_prompt": "Cinematic medium shot...",
+#              "video_negative_prompt": "blurry, low quality...",
+#              "continuity_note": ""
+#            }
+#          ]
+#        },
 #        "prompt_type": "video",
+#        "video_duration": 24,
 #        "input_tokens": 150,
 #        "output_tokens": 3500
 #      }
 #    }
 #
-#    The response.content contains the generated prompt text.
-#    For video prompts, content is HTML-formatted (render with innerHTML).
-#    For image prompts, content is plain text.
+#    Image Response:
+#    { "data": { "response": { "content": "prompt text" }, "prompt_type": "image" } }
 #
 # 2. VIEW PROMPT HISTORY:
 #    GET /api/prompt/history?limit=50&offset=0
@@ -322,6 +339,7 @@ Authorization: Bearer {{token}}
 #    POST /api/prompt/generate?prompt_type=video
 #    Body: {
 #      "query": "Create based on this reference",
+#      "video_duration": 24,
 #      "attachments": [{
 #        "file_name": "photo.jpg",
 #        "file_url": "https://bucket.s3.../photo.jpg",  // from Step 1
