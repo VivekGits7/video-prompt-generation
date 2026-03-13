@@ -1,0 +1,373 @@
+##########################################################################
+#                    VIDEO PROMPT GENERATION API
+#                        request.http
+##########################################################################
+#
+# HOW TO USE THIS FILE:
+# ---------------------
+# 1. Install the "REST Client" extension in VS Code (humao.rest-client)
+# 2. Set your variables below (base URL, token, etc.)
+# 3. Click "Send Request" above any request to execute it
+# 4. Responses appear in a new editor tab
+#
+# TESTING FLOW:
+# 1. Signup or Login to get a JWT token
+# 2. Copy the access_token from the response
+# 3. Paste it into @token variable below
+# 4. Now you can test all authenticated endpoints
+#
+##########################################################################
+
+### Variables
+@baseUrl = http://localhost:8000
+@token = YOUR_JWT_TOKEN_HERE
+
+
+##########################################################################
+#                     HEALTH CHECK ENDPOINTS
+##########################################################################
+
+### Root - Welcome message
+GET {{baseUrl}}/
+
+### Health Check
+GET {{baseUrl}}/health
+
+
+##########################################################################
+#                     AUTHENTICATION ENDPOINTS
+#                       /api/auth/*
+##########################################################################
+
+### 1. Signup - Register a new user
+POST {{baseUrl}}/api/auth/signup
+Content-Type: application/json
+
+{
+    "full_name": "John Doe",
+    "email": "john@example.com",
+    "password": "SecureP@ss123",
+    "phone_number": "+1234567890",
+    "avatar_url": ""
+}
+
+### 2. Login - Authenticate user (OAuth2 form data)
+# Note: Uses form-urlencoded, NOT JSON. Field is "username" (email) per OAuth2 spec.
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/x-www-form-urlencoded
+
+username=john@example.com&password=SecureP@ss123
+
+### 3. Send OTP - Send OTP to email (for forgot password or verification)
+POST {{baseUrl}}/api/auth/send-otp
+Content-Type: application/json
+
+{
+    "email": "john@example.com"
+}
+
+### 4. Verify OTP - Verify the OTP code
+POST {{baseUrl}}/api/auth/verify-otp
+Content-Type: application/json
+
+{
+    "email": "john@example.com",
+    "otp": "123456"
+}
+
+### 5. Set Password - Set new password after OTP verification (forgot password)
+POST {{baseUrl}}/api/auth/set-password
+Content-Type: application/json
+
+{
+    "email": "john@example.com",
+    "new_password": "NewSecureP@ss123",
+    "confirm_new_password": "NewSecureP@ss123"
+}
+
+### 6. Get Profile - Get authenticated user's profile
+GET {{baseUrl}}/api/auth/profile
+Authorization: Bearer {{token}}
+
+### 7. Update Profile - Update user profile fields
+PUT {{baseUrl}}/api/auth/profile
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "full_name": "John Updated",
+    "phone_number": "+9876543210",
+    "avatar_url": "https://example.com/avatar.jpg"
+}
+
+
+##########################################################################
+#                     PROMPT GENERATION ENDPOINTS
+#                       /api/prompt/*
+##########################################################################
+
+### 8. Generate Video Prompt - Generate a detailed video prompt from an idea
+POST {{baseUrl}}/api/prompt/generate?prompt_type=video
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "query": "A cat walking on a beach at sunset, 24 seconds",
+    "attachments": []
+}
+
+### 9. Generate Image Prompt - Generate a detailed image prompt from an idea
+POST {{baseUrl}}/api/prompt/generate?prompt_type=image
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "query": "A futuristic city skyline at night with neon lights reflecting on water"
+}
+
+### 10. Generate Prompt with Attachments - Use reference images/PDFs for context
+POST {{baseUrl}}/api/prompt/generate?prompt_type=video
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "query": "Create a video based on this reference style, 16 seconds",
+    "attachments": [
+        {
+            "file_name": "reference.jpg",
+            "file_url": "https://your-bucket.s3.amazonaws.com/prompt-generation-attachment/user-id/reference.jpg",
+            "mime_type": "image/jpeg",
+            "size": 1024
+        }
+    ]
+}
+
+### 11. Get Prompt History - Paginated list of generated prompts
+GET {{baseUrl}}/api/prompt/history?limit=50&offset=0
+Authorization: Bearer {{token}}
+
+### 12. Get Prompt Detail - Get a single prompt by ID
+# Replace {prompt_id} with an actual UUID from history
+GET {{baseUrl}}/api/prompt/history/PROMPT_UUID_HERE
+Authorization: Bearer {{token}}
+
+### 13. Delete Prompt - Remove a prompt from history
+# Replace {prompt_id} with an actual UUID
+DELETE {{baseUrl}}/api/prompt/history/PROMPT_UUID_HERE
+Authorization: Bearer {{token}}
+
+
+##########################################################################
+#                     FILE UPLOAD ENDPOINTS
+#                       /api/uploads/*
+##########################################################################
+
+### 14. Get Presigned Upload URL - For file attachments
+GET {{baseUrl}}/api/uploads/presigned-url?file_name=reference.jpg&file_type=image/jpeg&folder=attachment
+Authorization: Bearer {{token}}
+
+### 15. Get Presigned Upload URL - For avatar images
+GET {{baseUrl}}/api/uploads/presigned-url?file_name=avatar.png&file_type=image/png&folder=avatar
+Authorization: Bearer {{token}}
+
+
+##########################################################################
+#
+#                  FRONTEND INTEGRATION GUIDE
+#
+##########################################################################
+#
+# BASE URL:
+#   Development: http://localhost:8000
+#   Production:  https://your-api-domain.com
+#
+# SWAGGER DOCS:
+#   http://localhost:8000/docs     (Swagger UI - disabled in production)
+#   http://localhost:8000/redoc    (ReDoc - disabled in production)
+#
+# ========================================================================
+# AUTHENTICATION FLOW
+# ========================================================================
+#
+# 1. SIGNUP:
+#    POST /api/auth/signup
+#    Body: { full_name, email, password, phone_number?, avatar_url? }
+#    Response: { success, message, access_token, token_type, user }
+#    -> Store access_token in localStorage/cookie
+#
+# 2. LOGIN:
+#    POST /api/auth/login
+#    Content-Type: application/x-www-form-urlencoded
+#    Body: username=email&password=pass
+#    Response: { success, message, access_token, token_type, user }
+#    -> Store access_token in localStorage/cookie
+#
+#    IMPORTANT: Login uses form-urlencoded (OAuth2 spec), NOT JSON.
+#    In JavaScript:
+#
+#    const formData = new URLSearchParams();
+#    formData.append('username', email);   // "username" not "email"
+#    formData.append('password', password);
+#    const res = await fetch('/api/auth/login', {
+#      method: 'POST',
+#      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+#      body: formData,
+#    });
+#
+# 3. AUTHENTICATED REQUESTS:
+#    All protected endpoints require the Authorization header:
+#    Authorization: Bearer <access_token>
+#
+#    Example with fetch:
+#    const res = await fetch('/api/auth/profile', {
+#      headers: { 'Authorization': `Bearer ${token}` },
+#    });
+#
+# 4. FORGOT PASSWORD FLOW:
+#    Step 1: POST /api/auth/send-otp      { email }
+#    Step 2: POST /api/auth/verify-otp    { email, otp }
+#    Step 3: POST /api/auth/set-password  { email, new_password, confirm_new_password }
+#
+# ========================================================================
+# PROMPT GENERATION FLOW
+# ========================================================================
+#
+# 1. GENERATE A PROMPT:
+#    POST /api/prompt/generate?prompt_type=video
+#    Authorization: Bearer <token>
+#    Body: { query: "your idea here", attachments: [] }
+#
+#    prompt_type values: "video" | "image"
+#    - "video" generates clip-by-clip cinematic prompts (HTML formatted)
+#    - "image" generates a single comprehensive image prompt
+#
+#    Response:
+#    {
+#      "success": true,
+#      "message": "Prompt generated successfully",
+#      "data": {
+#        "prompt_id": "uuid",
+#        "response": { "content": "<h1>Generated prompt HTML...</h1>" },
+#        "prompt_type": "video",
+#        "input_tokens": 150,
+#        "output_tokens": 3500
+#      }
+#    }
+#
+#    The response.content contains the generated prompt text.
+#    For video prompts, content is HTML-formatted (render with innerHTML).
+#    For image prompts, content is plain text.
+#
+# 2. VIEW PROMPT HISTORY:
+#    GET /api/prompt/history?limit=50&offset=0
+#    Authorization: Bearer <token>
+#
+#    Response includes: data[] (list), total, limit, offset
+#    Use total/limit/offset for pagination.
+#
+# 3. VIEW SINGLE PROMPT:
+#    GET /api/prompt/history/{prompt_id}
+#    Authorization: Bearer <token>
+#
+# 4. DELETE PROMPT:
+#    DELETE /api/prompt/history/{prompt_id}
+#    Authorization: Bearer <token>
+#
+# ========================================================================
+# FILE UPLOAD FLOW (S3 Presigned URLs)
+# ========================================================================
+#
+# Uploading files uses a 2-step presigned URL flow:
+#
+# Step 1: Get presigned URL from backend
+#    GET /api/uploads/presigned-url?file_name=photo.jpg&file_type=image/jpeg&folder=attachment
+#    Authorization: Bearer <token>
+#
+#    Response:
+#    {
+#      "data": {
+#        "base_url": "https://bucket.s3.amazonaws.com",
+#        "fields": { "key": "...", "policy": "...", "x-amz-signature": "...", ... },
+#        "object_key": "prompt-generation-attachment/user-id/uuid-photo.jpg",
+#        "file_url": "https://bucket.s3.amazonaws.com/prompt-generation-attachment/user-id/uuid-photo.jpg"
+#      }
+#    }
+#
+# Step 2: Upload file directly to S3 using presigned data
+#    POST {base_url}
+#    Content-Type: multipart/form-data
+#    Body: all fields from response + the actual file
+#
+#    JavaScript example:
+#
+#    // Step 1: Get presigned URL
+#    const presignedRes = await fetch(
+#      `/api/uploads/presigned-url?file_name=${file.name}&file_type=${file.type}&folder=attachment`,
+#      { headers: { 'Authorization': `Bearer ${token}` } }
+#    );
+#    const { data } = await presignedRes.json();
+#
+#    // Step 2: Upload to S3
+#    const formData = new FormData();
+#    Object.entries(data.fields).forEach(([key, value]) => {
+#      formData.append(key, value);
+#    });
+#    formData.append('file', file);  // file must be LAST
+#    await fetch(data.base_url, { method: 'POST', body: formData });
+#
+#    // Step 3: Use data.file_url as the attachment URL
+#    // Pass it in the attachments array when generating prompts
+#
+# Step 3: Use the file_url in prompt generation
+#    POST /api/prompt/generate?prompt_type=video
+#    Body: {
+#      "query": "Create based on this reference",
+#      "attachments": [{
+#        "file_name": "photo.jpg",
+#        "file_url": "https://bucket.s3.../photo.jpg",  // from Step 1
+#        "mime_type": "image/jpeg",
+#        "size": 1024
+#      }]
+#    }
+#
+# Supported file types for attachments:
+#   - Images: image/jpeg, image/png, image/webp, image/gif
+#   - PDFs: application/pdf
+#   - Text: text/plain, text/markdown, text/csv
+#
+# folder values: "attachment" (for prompt context) | "avatar" (for profile)
+#
+# ========================================================================
+# ERROR RESPONSE FORMAT
+# ========================================================================
+#
+# All errors follow this structure:
+# {
+#   "success": false,
+#   "error": {
+#     "status_code": 400,
+#     "status_message": "BAD REQUEST",
+#     "message": "Human-readable error message",
+#     "code": "BAD_REQUEST"
+#   }
+# }
+#
+# Common error codes:
+#   400 - Bad request (invalid input, bad UUID format)
+#   401 - Unauthorized (missing/expired token)
+#   404 - Not found (resource doesn't exist)
+#   409 - Conflict (duplicate email on signup)
+#   422 - Validation error (missing required fields)
+#   429 - Rate limit exceeded
+#   500 - Internal server error
+#   502 - Bad gateway (Gemini API failure)
+#
+# ========================================================================
+# RATE LIMITS
+# ========================================================================
+#
+# Most endpoints: 30 requests/minute
+# Delete prompt:  10 requests/minute
+# Exceeded limit returns 429 with Retry-After header
+#
+##########################################################################
