@@ -87,7 +87,7 @@ async def generate_prompt(
             system_prompt = settings.get_image_generation_prompt(user_query=query)
             user_message = "Generate the comprehensive image prompt based on the concept above."
         else:
-            system_prompt = settings.get_video_quick_prompt(user_query=query)
+            system_prompt = settings.get_video_prompt(user_query=query)
             user_message = "Generate the comprehensive video prompt based on the concept above."
 
         contents = _build_contents_with_attachments(user_message, attachments)
@@ -99,7 +99,7 @@ async def generate_prompt(
         )
 
         response = await client.aio.models.generate_content(
-            model=settings.SCRIPT_MODEL,
+            model=settings.GEMINI_MODEL,
             contents=contents,
             config=config,
         )

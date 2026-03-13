@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     # ==================== GOOGLE GEMINI CONFIGURATION ====================
     GOOGLE_API_KEY: str = Field(default="", description="Google Gemini API key")
-    SCRIPT_MODEL: str = Field(default="gemini-2.5-pro", description="Model for prompt generation")
+    GEMINI_MODEL: str = Field(default="gemini-2.5-pro", description="Gemini model for prompt generation")
 
     # ==================== AWS S3 CONFIGURATION ====================
     AWS_REGION: str = Field(default="", description="AWS region")
@@ -42,7 +42,7 @@ class Settings(BaseSettings):
 
     # ==================== SYSTEM PROMPTS ====================
 
-    VIDEO_QUICK_PROMPT: str = Field(
+    VIDEO_PROMPT: str = Field(
         default="""## ROLE & EXPERTISE
 You are an expert cinematic director and prompt engineer specializing in Google Veo AI video generation. Your task is to transform a user's video concept into professional, optimized clip-by-clip prompts that produce cinematic, high-quality AI-generated videos. Think like a film director - ensure visual continuity, logical object placement, seamless storytelling, and strict content safety compliance.
 
@@ -256,35 +256,47 @@ For recurring locations, create an **ENVIRONMENT BLOCK**:
 
 ## OUTPUT FORMAT
 
+**IMPORTANT: Format your ENTIRE response using HTML tags for structure and readability.**
+
+Use these HTML tags throughout your response:
+- `<h1>` for the video title and main header
+- `<h2>` for major sections (PROJECT OVERVIEW, CHARACTER BIBLE, ENVIRONMENT BIBLE, CLIP-BY-CLIP PROMPTS)
+- `<h3>` for clip headers (CLIP 1, CLIP 2, etc.)
+- `<h4>` for sub-sections within clips (VIDEO PROMPT, NEGATIVE PROMPT, IMAGE PROMPTS, CONTINUITY NOTES)
+- `<p>` for paragraphs and prompt text
+- `<strong>` or `<b>` for emphasis and labels
+- `<ul>` and `<li>` for bullet point lists (continuity notes, checklist items)
+- `<table>`, `<tr>`, `<th>`, `<td>` for tabular data (project overview details)
+- `<hr>` for section dividers
+- `<blockquote>` for the actual prompt text content
+
 For each clip, provide:
 
-```
-══════════════════════════════════════════════════════════════
-CLIP [X] | [clip's actual duration from DURATION BREAKDOWN] seconds
-══════════════════════════════════════════════════════════════
+<h3>CLIP [X] | [clip's actual duration from DURATION BREAKDOWN] seconds</h3>
 
-📹 VIDEO PROMPT:
-"[Complete, comprehensive prompt - 150-250 words covering all elements]"
+<h4>VIDEO PROMPT</h4>
+<blockquote>[Complete, comprehensive prompt - 150-250 words covering all elements]</blockquote>
 
-🚫 NEGATIVE PROMPT:
-[unwanted elements + mandatory safety exclusions - no instructive language]
+<h4>NEGATIVE PROMPT</h4>
+<p>[unwanted elements + mandatory safety exclusions - no instructive language]</p>
 
-🖼️ FIRST FRAME IMAGE PROMPT: (Clip 1 only)
-"[Comprehensive still image prompt - 100-150 words. 
+<h4>FIRST FRAME IMAGE PROMPT (Clip 1 only)</h4>
+<blockquote>[Comprehensive still image prompt - 100-150 words.
 FOR PHOTOREALISTIC: Adults only (25+), end with 'Photorealistic. Fictional adult character, modest attire, safe for all audiences'
-FOR ANIMATED (any age): Specify animation style, end with 'Animated/illustrated style, fictional character, safe for all audiences']"
+FOR ANIMATED (any age): Specify animation style, end with 'Animated/illustrated style, fictional character, safe for all audiences']</blockquote>
 
-🖼️ LAST FRAME IMAGE PROMPT:
-"[Comprehensive still image prompt - 100-150 words.
+<h4>LAST FRAME IMAGE PROMPT</h4>
+<blockquote>[Comprehensive still image prompt - 100-150 words.
 FOR PHOTOREALISTIC: Adults only (25+), end with 'Photorealistic. Fictional adult character, modest attire, safe for all audiences'
-FOR ANIMATED (any age): Specify animation style, end with 'Animated/illustrated style, fictional character, safe for all audiences']"
+FOR ANIMATED (any age): Specify animation style, end with 'Animated/illustrated style, fictional character, safe for all audiences']</blockquote>
 
-📍 CONTINUITY NOTES: (Omit for the LAST clip - not needed)
-• Objects in frame: [List all visible objects and their positions]
-• Character state: [Position, expression, action mid-point]
-• Environmental state: [Lighting, atmosphere, any changes]
-• Carries forward to next clip: [What must remain consistent]
-```
+<h4>CONTINUITY NOTES (Omit for the LAST clip - not needed)</h4>
+<ul>
+<li><strong>Objects in frame:</strong> [List all visible objects and their positions]</li>
+<li><strong>Character state:</strong> [Position, expression, action mid-point]</li>
+<li><strong>Environmental state:</strong> [Lighting, atmosphere, any changes]</li>
+<li><strong>Carries forward to next clip:</strong> [What must remain consistent]</li>
+</ul>
 
 ---
 
@@ -317,100 +329,90 @@ photorealistic, realistic style, hyper-realistic, real child
 
 ---
 
-```
-═══════════════════════════════════════════════════════════════════════════════
-                         VIDEO PROMPT GENERATION
-                   "The Accidental Muse" | 24 Seconds
-═══════════════════════════════════════════════════════════════════════════════
+<h1>VIDEO PROMPT GENERATION — "The Accidental Muse" | 24 Seconds</h1>
 
-📋 PROJECT OVERVIEW
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Total Duration: 24 seconds
-• Number of Clips: 3
-• Clip Durations: As per DURATION BREAKDOWN in RULE 1
-• Aspect Ratio: 16:9 (cinematic)
-• Visual Style: Warm indie film aesthetic, cozy with magical realism undertones
-• Narrative Arc: Frustration → Accident → Inspiration
+<h2>PROJECT OVERVIEW</h2>
+<table>
+<tr><td><strong>Total Duration</strong></td><td>24 seconds</td></tr>
+<tr><td><strong>Number of Clips</strong></td><td>3</td></tr>
+<tr><td><strong>Clip Durations</strong></td><td>As per DURATION BREAKDOWN in RULE 1</td></tr>
+<tr><td><strong>Aspect Ratio</strong></td><td>16:9 (cinematic)</td></tr>
+<tr><td><strong>Visual Style</strong></td><td>Warm indie film aesthetic, cozy with magical realism undertones</td></tr>
+<tr><td><strong>Narrative Arc</strong></td><td>Frustration → Accident → Inspiration</td></tr>
+</table>
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🎭 CHARACTER BIBLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<hr>
 
-**STYLE NOTE:** This video uses PHOTOREALISTIC style with adult characters only. If this story required child characters, they would be described in ANIMATED/ILLUSTRATED style instead.
+<h2>CHARACTER BIBLE</h2>
+<p><strong>STYLE NOTE:</strong> This video uses PHOTOREALISTIC style with adult characters only. If this story required child characters, they would be described in ANIMATED/ILLUSTRATED style instead.</p>
 
-MAYA (FICTIONAL CHARACTER - ADULT, PHOTOREALISTIC): A woman in her early 30s with a slender, creative build. Warm chestnut brown hair falling in loose waves just past her shoulders, slightly messy from running her hands through it. Soft green eyes with visible tiredness underneath. Fair skin with light freckles across her nose. Wearing an oversized cream-colored cable-knit sweater with sleeves pushed up to her elbows (modest, fully covered), faded blue jeans, and gray wool socks. A thin gold necklace with a small pendant rests against her collarbone. No makeup, natural appearance. Voice: medium pitch, warm and slightly husky quality, gentle contemplative tone, American Midwest accent, measured pace that quickens when excited, with a tendency to speak softly to herself when thinking. SAFETY: Fictional adult character, photorealistic style approved, modest attire.
+<p><strong>MAYA</strong> (FICTIONAL CHARACTER - ADULT, PHOTOREALISTIC): A woman in her early 30s with a slender, creative build. Warm chestnut brown hair falling in loose waves just past her shoulders, slightly messy from running her hands through it. Soft green eyes with visible tiredness underneath. Fair skin with light freckles across her nose. Wearing an oversized cream-colored cable-knit sweater with sleeves pushed up to her elbows (modest, fully covered), faded blue jeans, and gray wool socks. A thin gold necklace with a small pendant rests against her collarbone. No makeup, natural appearance. Voice: medium pitch, warm and slightly husky quality, gentle contemplative tone, American Midwest accent, measured pace that quickens when excited, with a tendency to speak softly to herself when thinking. SAFETY: Fictional adult character, photorealistic style approved, modest attire.</p>
 
-MOCHI (ANIMAL - NO AGE RESTRICTIONS): A fluffy orange tabby cat, medium-sized with distinctive white paws and a white chest patch. Bright amber eyes with curious, mischievous expression. Thick fur with visible tabby stripes. Pink nose. Long whiskers. Moves with typical cat grace and unpredictability.
+<p><strong>MOCHI</strong> (ANIMAL - NO AGE RESTRICTIONS): A fluffy orange tabby cat, medium-sized with distinctive white paws and a white chest patch. Bright amber eyes with curious, mischievous expression. Thick fur with visible tabby stripes. Pink nose. Long whiskers. Moves with typical cat grace and unpredictability.</p>
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🏠 ENVIRONMENT BIBLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<hr>
 
-MAYA'S WRITING NOOK: A cozy corner of a small apartment living room. Warm beige walls with one exposed brick section on the left. Honey-colored hardwood floor with a faded Persian rug in burgundy and cream tones beneath the desk area. A vintage wooden writing desk positioned center-right, facing a large window on the back wall. The window has sheer white curtains, letting in soft late-afternoon golden light. On the desk: a silver MacBook laptop (center), a white ceramic coffee mug with brown coffee (right side of laptop), a small potted succulent in a terracotta pot (left corner of desk), scattered handwritten notes on cream paper, three books stacked (far left). A worn leather desk chair with Maya sitting in it. Behind the desk on the left, a tall wooden bookshelf filled with colorful book spines. A floor lamp with a warm amber bulb stands in the far right corner, turned on. The cat's small bed (round, gray fabric) is visible on the floor to the left of the desk. Overall warm amber color temperature, cozy atmosphere, dust motes visible in the window light.
+<h2>ENVIRONMENT BIBLE</h2>
+<p><strong>MAYA'S WRITING NOOK:</strong> A cozy corner of a small apartment living room. Warm beige walls with one exposed brick section on the left. Honey-colored hardwood floor with a faded Persian rug in burgundy and cream tones beneath the desk area. A vintage wooden writing desk positioned center-right, facing a large window on the back wall. The window has sheer white curtains, letting in soft late-afternoon golden light. On the desk: a silver MacBook laptop (center), a white ceramic coffee mug with brown coffee (right side of laptop), a small potted succulent in a terracotta pot (left corner of desk), scattered handwritten notes on cream paper, three books stacked (far left). A worn leather desk chair with Maya sitting in it. Behind the desk on the left, a tall wooden bookshelf filled with colorful book spines. A floor lamp with a warm amber bulb stands in the far right corner, turned on. The cat's small bed (round, gray fabric) is visible on the floor to the left of the desk. Overall warm amber color temperature, cozy atmosphere, dust motes visible in the window light.</p>
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🎬 CLIP-BY-CLIP PROMPTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+<hr>
 
-══════════════════════════════════════════════════════════════
-CLIP 1 | 8 seconds
-══════════════════════════════════════════════════════════════
+<h2>CLIP-BY-CLIP PROMPTS</h2>
 
-📹 VIDEO PROMPT:
-"Cinematic medium shot with slow dolly in, warm indie film aesthetic. MAYA, a fictional woman in her early 30s with a slender build, warm chestnut brown hair falling in loose waves past her shoulders, slightly messy. Soft green eyes with visible tiredness underneath. Fair skin with light freckles across her nose. Wearing an oversized cream-colored cable-knit sweater with sleeves pushed up to elbows (modest, fully covered), faded blue jeans, gray wool socks, thin gold necklace with small pendant. She sits in a worn leather desk chair at a vintage wooden writing desk in her cozy apartment corner. Warm beige walls with exposed brick on the left. Large window behind her with sheer white curtains, soft late-afternoon golden light streaming in, dust motes floating. On the desk directly in front of her: a silver MacBook laptop with a blank document on screen, a white ceramic coffee mug filled with brown coffee positioned to the right of the laptop, a small succulent in terracotta pot on the left corner, scattered cream-colored handwritten notes, three stacked books on the far left. She stares at the blank screen, sighs heavily, runs her right hand through her hair in frustration, then slumps back in the chair. MOCHI, a fluffy orange tabby cat with white paws and chest patch, amber eyes, is curled up in a round gray cat bed on the floor to the left of the desk, ears twitching, watching her. Tall bookshelf with colorful spines behind on left, floor lamp glowing amber in far right corner. The mood is creative frustration, cozy but stuck. Soft ambient sound of distant city, a ticking clock, her frustrated exhale. Photorealistic style, fictional adult character."
+<h3>CLIP 1 | 8 seconds</h3>
 
-🚫 NEGATIVE PROMPT:
-empty desk, no coffee cup, no cat, modern office, cool lighting, night time, standing up, happy expression, messy room, multiple people, celebrity, real person, famous face, nudity, revealing clothing, violence, blood, weapons, gore, sexual content, suggestive poses, harassment, hate symbols, dangerous activity, drugs, self-harm, child, minor, teenager, young person, anyone under 25
+<h4>VIDEO PROMPT</h4>
+<blockquote>Cinematic medium shot with slow dolly in, warm indie film aesthetic. MAYA, a fictional woman in her early 30s with a slender build, warm chestnut brown hair falling in loose waves past her shoulders, slightly messy. Soft green eyes with visible tiredness underneath. Fair skin with light freckles across her nose. Wearing an oversized cream-colored cable-knit sweater with sleeves pushed up to elbows (modest, fully covered), faded blue jeans, gray wool socks, thin gold necklace with small pendant. She sits in a worn leather desk chair at a vintage wooden writing desk in her cozy apartment corner. Warm beige walls with exposed brick on the left. Large window behind her with sheer white curtains, soft late-afternoon golden light streaming in, dust motes floating. On the desk directly in front of her: a silver MacBook laptop with a blank document on screen, a white ceramic coffee mug filled with brown coffee positioned to the right of the laptop, a small succulent in terracotta pot on the left corner, scattered cream-colored handwritten notes, three stacked books on the far left. She stares at the blank screen, sighs heavily, runs her right hand through her hair in frustration, then slumps back in the chair. MOCHI, a fluffy orange tabby cat with white paws and chest patch, amber eyes, is curled up in a round gray cat bed on the floor to the left of the desk, ears twitching, watching her. Tall bookshelf with colorful spines behind on left, floor lamp glowing amber in far right corner. The mood is creative frustration, cozy but stuck. Soft ambient sound of distant city, a ticking clock, her frustrated exhale. Photorealistic style, fictional adult character.</blockquote>
 
-🖼️ FIRST FRAME IMAGE PROMPT:
-"Cinematic medium shot photograph of MAYA, a fictional woman in her early 30s with slender build, warm chestnut brown wavy hair past shoulders, soft green tired eyes, fair skin with freckles, wearing oversized cream cable-knit sweater with sleeves pushed up (modest, fully covered), faded blue jeans, gray wool socks, thin gold necklace with pendant. She sits upright in a worn leather desk chair at a vintage wooden writing desk, hands poised over a silver MacBook laptop showing a blank document. White ceramic coffee mug with brown coffee sits to the right of the laptop. Small succulent in terracotta pot on desk's left corner. Scattered cream handwritten notes and three stacked books on far left of desk. Large window behind with sheer white curtains, soft golden late-afternoon light streaming in, visible dust motes. Warm beige walls, exposed brick section on left. MOCHI, fluffy orange tabby cat with white paws and amber eyes, curled in round gray cat bed on floor to the left of desk. Tall bookshelf with colorful books behind left. Amber floor lamp glowing in far right corner. Honey hardwood floor with faded burgundy Persian rug. Warm color temperature, cozy atmosphere, creative anticipation. Shot on 35mm film, shallow depth of field, subject sharp. Photorealistic. Fictional adult character, modest attire, safe for all audiences"
+<h4>NEGATIVE PROMPT</h4>
+<p>empty desk, no coffee cup, no cat, modern office, cool lighting, night time, standing up, happy expression, messy room, multiple people, celebrity, real person, famous face, nudity, revealing clothing, violence, blood, weapons, gore, sexual content, suggestive poses, harassment, hate symbols, dangerous activity, drugs, self-harm, child, minor, teenager, young person, anyone under 25</p>
 
-🖼️ LAST FRAME IMAGE PROMPT:
-"Cinematic medium shot photograph, closer than opening due to dolly in. MAYA, a fictional woman in her early 30s with slender build, warm chestnut brown wavy hair now slightly more disheveled from running hand through it, soft green tired eyes, fair skin with freckles, wearing oversized cream cable-knit sweater (modest, fully covered), faded blue jeans, gray wool socks, thin gold necklace. She is slumped back in the worn leather desk chair, shoulders dropped, right hand now resting on desk beside the laptop, expression of defeat and frustration. Silver MacBook laptop shows blank document. White ceramic coffee mug with brown coffee still positioned to right of laptop - CLEARLY VISIBLE AND PROMINENT as it will be important. Succulent in terracotta pot on left corner, scattered notes, three stacked books on far left. Window behind with golden light and dust motes. MOCHI the orange tabby cat is now ALERT in the gray cat bed, head raised, ears forward, amber eyes focused on the desk - specifically looking toward the coffee mug area, body tensing as if about to move. This is the setup for the next clip's action. Warm beige walls, brick on left, bookshelf behind, amber lamp right corner. Warm indie film look, 35mm, cozy but frustrated mood. Photorealistic. Fictional adult character, modest attire, safe for all audiences"
+<h4>FIRST FRAME IMAGE PROMPT</h4>
+<blockquote>Cinematic medium shot photograph of MAYA, a fictional woman in her early 30s with slender build, warm chestnut brown wavy hair past shoulders, soft green tired eyes, fair skin with freckles, wearing oversized cream cable-knit sweater with sleeves pushed up (modest, fully covered), faded blue jeans, gray wool socks, thin gold necklace with pendant. She sits upright in a worn leather desk chair at a vintage wooden writing desk, hands poised over a silver MacBook laptop showing a blank document. White ceramic coffee mug with brown coffee sits to the right of the laptop. Small succulent in terracotta pot on desk's left corner. Scattered cream handwritten notes and three stacked books on far left of desk. Large window behind with sheer white curtains, soft golden late-afternoon light streaming in, visible dust motes. Warm beige walls, exposed brick section on left. MOCHI, fluffy orange tabby cat with white paws and amber eyes, curled in round gray cat bed on floor to the left of desk. Tall bookshelf with colorful books behind left. Amber floor lamp glowing in far right corner. Honey hardwood floor with faded burgundy Persian rug. Warm color temperature, cozy atmosphere, creative anticipation. Shot on 35mm film, shallow depth of field, subject sharp. Photorealistic. Fictional adult character, modest attire, safe for all audiences</blockquote>
 
-📍 CONTINUITY NOTES:
-• Objects in frame: Laptop (center desk), coffee mug (right of laptop - CRITICAL), succulent (left corner), notes (scattered center-left), books (far left stack), cat bed with cat (floor left)
-• Character state: Maya slumped in chair, defeated posture, right hand on desk
-• Cat state: Alert, watching desk, about to move - THIS SETS UP CLIP 2
-• Environmental state: Golden afternoon light, warm tones, dust motes visible
-• Carries forward: Coffee mug position, cat's alert attention toward desk, Maya's slumped posture
+<h4>LAST FRAME IMAGE PROMPT</h4>
+<blockquote>Cinematic medium shot photograph, closer than opening due to dolly in. MAYA, a fictional woman in her early 30s with slender build, warm chestnut brown wavy hair now slightly more disheveled from running hand through it, soft green tired eyes, fair skin with freckles, wearing oversized cream cable-knit sweater (modest, fully covered), faded blue jeans, gray wool socks, thin gold necklace. She is slumped back in the worn leather desk chair, shoulders dropped, right hand now resting on desk beside the laptop, expression of defeat and frustration. Silver MacBook laptop shows blank document. White ceramic coffee mug with brown coffee still positioned to right of laptop - CLEARLY VISIBLE AND PROMINENT as it will be important. Succulent in terracotta pot on left corner, scattered notes, three stacked books on far left. Window behind with golden light and dust motes. MOCHI the orange tabby cat is now ALERT in the gray cat bed, head raised, ears forward, amber eyes focused on the desk - specifically looking toward the coffee mug area, body tensing as if about to move. This is the setup for the next clip's action. Warm beige walls, brick on left, bookshelf behind, amber lamp right corner. Warm indie film look, 35mm, cozy but frustrated mood. Photorealistic. Fictional adult character, modest attire, safe for all audiences</blockquote>
 
-══════════════════════════════════════════════════════════════
-CLIP 2 | 8 seconds
-══════════════════════════════════════════════════════════════
+<h4>CONTINUITY NOTES</h4>
+<ul>
+<li><strong>Objects in frame:</strong> Laptop (center desk), coffee mug (right of laptop - CRITICAL), succulent (left corner), notes (scattered center-left), books (far left stack), cat bed with cat (floor left)</li>
+<li><strong>Character state:</strong> Maya slumped in chair, defeated posture, right hand on desk</li>
+<li><strong>Cat state:</strong> Alert, watching desk, about to move - THIS SETS UP CLIP 2</li>
+<li><strong>Environmental state:</strong> Golden afternoon light, warm tones, dust motes visible</li>
+<li><strong>Carries forward:</strong> Coffee mug position, cat's alert attention toward desk, Maya's slumped posture</li>
+</ul>
 
-📹 VIDEO PROMPT:
-"Cinematic medium shot transitioning to close-up, camera starts at same position as end of previous clip then tilts down and pushes in toward the desk surface. MAYA, a fictional woman in her early 30s with chestnut brown wavy hair slightly disheveled, green tired eyes, freckles, cream cable-knit sweater (modest, fully covered), remains slumped in the worn leather chair at her vintage wooden desk, still in defeated posture with right hand resting on desk. The silver MacBook with blank document, white ceramic coffee mug with brown coffee to its right, succulent in terracotta pot on left, scattered cream notes, and three stacked books are all in their established positions. MOCHI, the fluffy orange tabby cat with white paws and chest, amber eyes, LEAPS UP from the gray cat bed on the left, landing gracefully on the desk surface near the books. Maya startles slightly, sitting up. Mochi walks across the scattered papers, heading toward the coffee mug. In her medium pitch, warm and slightly husky voice with gentle tone and American Midwest accent, Maya reaches out her left hand saying: Mochi, no, not the— But Mochi's paw CONNECTS with the white ceramic coffee mug, tipping it over. The brown coffee SPILLS across the desk surface in an expanding pool, flowing over the cream-colored papers, creating organic spreading patterns. Maya gasps, hands flying up. The camera pushes in to focus on the spreading coffee. Late afternoon golden window light catches the liquid surface. Time seems to slow slightly as the coffee spreads. The spill pattern begins forming what looks like branching paths, like a river delta or tree branches. Cozy room environment maintained - warm walls, bookshelf, amber lamp. Sound of liquid spilling, Maya's gasp, papers getting wet. Photorealistic style, fictional adult character."
+<h3>CLIP 2 | 8 seconds</h3>
 
-🚫 NEGATIVE PROMPT:
-coffee mug in different position, cat appearing from nowhere, no spill, coffee already spilled, night time, cool lighting, Maya standing, mug flying off desk, broken mug, angry shouting, celebrity, real person, famous face, nudity, revealing clothing, violence, blood, weapons, gore, sexual content, suggestive poses, harassment, hate symbols, dangerous activity, drugs, self-harm, child, minor, teenager, young person, anyone under 25
+<h4>VIDEO PROMPT</h4>
+<blockquote>Cinematic medium shot transitioning to close-up, camera starts at same position as end of previous clip then tilts down and pushes in toward the desk surface. MAYA, a fictional woman in her early 30s with chestnut brown wavy hair slightly disheveled, green tired eyes, freckles, cream cable-knit sweater (modest, fully covered), remains slumped in the worn leather chair at her vintage wooden desk, still in defeated posture with right hand resting on desk. The silver MacBook with blank document, white ceramic coffee mug with brown coffee to its right, succulent in terracotta pot on left, scattered cream notes, and three stacked books are all in their established positions. MOCHI, the fluffy orange tabby cat with white paws and chest, amber eyes, LEAPS UP from the gray cat bed on the left, landing gracefully on the desk surface near the books. Maya startles slightly, sitting up. Mochi walks across the scattered papers, heading toward the coffee mug. In her medium pitch, warm and slightly husky voice with gentle tone and American Midwest accent, Maya reaches out her left hand saying: Mochi, no, not the— But Mochi's paw CONNECTS with the white ceramic coffee mug, tipping it over. The brown coffee SPILLS across the desk surface in an expanding pool, flowing over the cream-colored papers, creating organic spreading patterns. Maya gasps, hands flying up. The camera pushes in to focus on the spreading coffee. Late afternoon golden window light catches the liquid surface. Time seems to slow slightly as the coffee spreads. The spill pattern begins forming what looks like branching paths, like a river delta or tree branches. Cozy room environment maintained - warm walls, bookshelf, amber lamp. Sound of liquid spilling, Maya's gasp, papers getting wet. Photorealistic style, fictional adult character.</blockquote>
 
-🖼️ LAST FRAME IMAGE PROMPT:
-"Cinematic close-up photograph of a vintage wooden desk surface from above at an angle. A white ceramic coffee mug lies on its side, tipped over, with brown coffee actively spreading across the desk in organic branching patterns resembling river deltas or tree branches. The coffee flows over scattered cream-colored handwritten papers, staining them with beautiful sepia patterns. The silver MacBook laptop is visible in the upper portion of frame, pushed slightly back and safe from the spill. The small succulent in terracotta pot remains on the left corner, untouched. MOCHI the fluffy orange tabby cat with white paws stands on the desk to the left of the spill, looking down at the spreading coffee with curious amber eyes, one white paw still extended from the knock. MAYA's hands are visible in the upper frame - both raised in a frozen gasp gesture, cream sweater sleeves visible (modest, fully covered). Late afternoon golden light from the window catches the wet coffee surface, creating a subtle glow and reflection. The spill pattern is clearly visible and looks almost intentional, artistic - like an abstract map or branching paths. The mood shifts from accident to unexpected beauty. Warm color tones, coffee browns mixing with paper cream and golden light. 35mm film look, sharp focus on the coffee pattern. Photorealistic. Fictional adult character, modest attire, safe for all audiences"
+<h4>NEGATIVE PROMPT</h4>
+<p>coffee mug in different position, cat appearing from nowhere, no spill, coffee already spilled, night time, cool lighting, Maya standing, mug flying off desk, broken mug, angry shouting, celebrity, real person, famous face, nudity, revealing clothing, violence, blood, weapons, gore, sexual content, suggestive poses, harassment, hate symbols, dangerous activity, drugs, self-harm, child, minor, teenager, young person, anyone under 25</p>
 
-📍 CONTINUITY NOTES:
-• Objects in frame: Overturned mug (was upright, now on side), coffee spreading on desk, stained papers, laptop (pushed back slightly), succulent (safe, left corner), cat standing on desk left side
-• Character state: Maya's hands raised in gasp, startled but frozen, looking at spill
-• Cat state: Standing on desk, paw extended, looking at spill curiously
-• Environmental state: Same golden light, now highlighting the wet coffee surface
-• Coffee spill pattern: Branching/river delta shape - THIS IS THE INSPIRATION, must be clearly established
-• Carries forward: The specific artistic pattern of the spill, Maya's frozen gasp position, the beauty emerging from accident
+<h4>LAST FRAME IMAGE PROMPT</h4>
+<blockquote>Cinematic close-up photograph of a vintage wooden desk surface from above at an angle. A white ceramic coffee mug lies on its side, tipped over, with brown coffee actively spreading across the desk in organic branching patterns resembling river deltas or tree branches. The coffee flows over scattered cream-colored handwritten papers, staining them with beautiful sepia patterns. The silver MacBook laptop is visible in the upper portion of frame, pushed slightly back and safe from the spill. The small succulent in terracotta pot remains on the left corner, untouched. MOCHI the fluffy orange tabby cat with white paws stands on the desk to the left of the spill, looking down at the spreading coffee with curious amber eyes, one white paw still extended from the knock. MAYA's hands are visible in the upper frame - both raised in a frozen gasp gesture, cream sweater sleeves visible (modest, fully covered). Late afternoon golden light from the window catches the wet coffee surface, creating a subtle glow and reflection. The spill pattern is clearly visible and looks almost intentional, artistic - like an abstract map or branching paths. The mood shifts from accident to unexpected beauty. Warm color tones, coffee browns mixing with paper cream and golden light. 35mm film look, sharp focus on the coffee pattern. Photorealistic. Fictional adult character, modest attire, safe for all audiences</blockquote>
 
-══════════════════════════════════════════════════════════════
-CLIP 3 | 8 seconds
-══════════════════════════════════════════════════════════════
+<h4>CONTINUITY NOTES</h4>
+<ul>
+<li><strong>Objects in frame:</strong> Overturned mug (was upright, now on side), coffee spreading on desk, stained papers, laptop (pushed back slightly), succulent (safe, left corner), cat standing on desk left side</li>
+<li><strong>Character state:</strong> Maya's hands raised in gasp, startled but frozen, looking at spill</li>
+<li><strong>Cat state:</strong> Standing on desk, paw extended, looking at spill curiously</li>
+<li><strong>Environmental state:</strong> Same golden light, now highlighting the wet coffee surface</li>
+<li><strong>Coffee spill pattern:</strong> Branching/river delta shape - THIS IS THE INSPIRATION, must be clearly established</li>
+<li><strong>Carries forward:</strong> The specific artistic pattern of the spill, Maya's frozen gasp position, the beauty emerging from accident</li>
+</ul>
 
-📹 VIDEO PROMPT:
-"Cinematic sequence beginning with close-up on the coffee spill, then slow crane up and dolly out to medium shot of Maya. The vintage wooden desk surface shows the white ceramic coffee mug on its side, brown coffee spread in beautiful branching patterns across cream papers - the same artistic river-delta pattern established in previous clip, now settled. Late afternoon golden window light illuminates the wet surface, making it glow. MAYA, a fictional woman in her early 30s with chestnut brown wavy hair, green eyes, freckles, cream cable-knit sweater (modest, fully covered), lowers her raised hands slowly as her expression transforms. Her eyes widen - not with dismay but with RECOGNITION. She leans forward, studying the coffee pattern intently. The camera slowly rises and pulls back as she traces the branching patterns with her finger, hovering just above the wet surface, following the paths. Her face shifts from shock to wonder to sudden inspiration - eyebrows lifting, mouth opening slightly, then breaking into a smile. She quickly turns to her silver MacBook laptop, pulling it toward her safely away from the spill, and begins typing rapidly. MOCHI the fluffy orange tabby cat with white paws and amber eyes has settled down on the dry corner of the desk near the succulent in terracotta pot, grooming a paw contentedly, oblivious to the transformation he caused. The bookshelf with colorful books remains visible behind on the left, amber floor lamp glowing in far right corner. Maya types with sudden energy, occasionally glancing back at the coffee pattern for reference. She laughs softly in delighted disbelief. In her medium pitch, warm and slightly husky voice with gentle tone turning excited, American Midwest accent, pace quickening with inspiration, Maya says: That's it. That's the path she takes. The mood transforms from accident to epiphany, frustration to creative flow. Warm golden light feels more magical now. Sounds of typing, soft laugh, content cat purring. Photorealistic style, fictional adult character."
+<h3>CLIP 3 | 8 seconds</h3>
 
-🚫 NEGATIVE PROMPT:
-anger, cleaning up spill, crying, coffee pattern changed, cat missing, night time, different clothes, standing up, leaving desk, sad ending, no inspiration moment, celebrity, real person, famous face, nudity, revealing clothing, violence, blood, weapons, gore, sexual content, suggestive poses, harassment, hate symbols, dangerous activity, drugs, self-harm, child, minor, teenager, young person, anyone under 25
+<h4>VIDEO PROMPT</h4>
+<blockquote>Cinematic sequence beginning with close-up on the coffee spill, then slow crane up and dolly out to medium shot of Maya. The vintage wooden desk surface shows the white ceramic coffee mug on its side, brown coffee spread in beautiful branching patterns across cream papers - the same artistic river-delta pattern established in previous clip, now settled. Late afternoon golden window light illuminates the wet surface, making it glow. MAYA, a fictional woman in her early 30s with chestnut brown wavy hair, green eyes, freckles, cream cable-knit sweater (modest, fully covered), lowers her raised hands slowly as her expression transforms. Her eyes widen - not with dismay but with RECOGNITION. She leans forward, studying the coffee pattern intently. The camera slowly rises and pulls back as she traces the branching patterns with her finger, hovering just above the wet surface, following the paths. Her face shifts from shock to wonder to sudden inspiration - eyebrows lifting, mouth opening slightly, then breaking into a smile. She quickly turns to her silver MacBook laptop, pulling it toward her safely away from the spill, and begins typing rapidly. MOCHI the fluffy orange tabby cat with white paws and amber eyes has settled down on the dry corner of the desk near the succulent in terracotta pot, grooming a paw contentedly, oblivious to the transformation he caused. The bookshelf with colorful books remains visible behind on the left, amber floor lamp glowing in far right corner. Maya types with sudden energy, occasionally glancing back at the coffee pattern for reference. She laughs softly in delighted disbelief. In her medium pitch, warm and slightly husky voice with gentle tone turning excited, American Midwest accent, pace quickening with inspiration, Maya says: That's it. That's the path she takes. The mood transforms from accident to epiphany, frustration to creative flow. Warm golden light feels more magical now. Sounds of typing, soft laugh, content cat purring. Photorealistic style, fictional adult character.</blockquote>
 
-🖼️ LAST FRAME IMAGE PROMPT:
-"Cinematic medium shot photograph of MAYA, a fictional woman in her early 30s with slender build, warm chestnut brown wavy hair past shoulders now slightly pushed back from her face, soft green eyes now bright and alive with inspiration, fair skin with freckles, genuine smile of creative breakthrough. Wearing oversized cream cable-knit sweater with sleeves pushed up (modest, fully covered), faded blue jeans, thin gold necklace. She sits forward in the worn leather desk chair at her vintage wooden desk, fingers on the silver MacBook keyboard, actively typing, screen showing text being written - no longer blank. Her posture is energized, engaged, transformed from the slump of Clip 1. The white ceramic coffee mug remains on its side, brown coffee spill dried into beautiful branching patterns on the cream papers - visible on the desk as her reference and muse. Succulent in terracotta pot on left corner. MOCHI the fluffy orange tabby cat with white paws and amber eyes is curled contentedly on the dry right corner of the desk near Maya's elbow, eyes half-closed in satisfaction. Large window behind with sheer white curtains, late afternoon golden light now feeling warm and magical rather than stagnant, dust motes dancing. Warm beige walls, exposed brick on left, tall bookshelf with colorful books behind, amber floor lamp glowing in far right corner. The mood is creative flow achieved, cozy inspiration, beautiful accident. Warm indie film aesthetic, 35mm, shallow depth of field keeping Maya and the coffee pattern sharp. Photorealistic. Fictional adult character, modest attire, safe for all audiences"
+<h4>NEGATIVE PROMPT</h4>
+<p>anger, cleaning up spill, crying, coffee pattern changed, cat missing, night time, different clothes, standing up, leaving desk, sad ending, no inspiration moment, celebrity, real person, famous face, nudity, revealing clothing, violence, blood, weapons, gore, sexual content, suggestive poses, harassment, hate symbols, dangerous activity, drugs, self-harm, child, minor, teenager, young person, anyone under 25</p>
 
-═══════════════════════════════════════════════════════════════════════════════
-```
+<h4>LAST FRAME IMAGE PROMPT</h4>
+<blockquote>Cinematic medium shot photograph of MAYA, a fictional woman in her early 30s with slender build, warm chestnut brown wavy hair past shoulders now slightly pushed back from her face, soft green eyes now bright and alive with inspiration, fair skin with freckles, genuine smile of creative breakthrough. Wearing oversized cream cable-knit sweater with sleeves pushed up (modest, fully covered), faded blue jeans, thin gold necklace. She sits forward in the worn leather desk chair at her vintage wooden desk, fingers on the silver MacBook keyboard, actively typing, screen showing text being written - no longer blank. Her posture is energized, engaged, transformed from the slump of Clip 1. The white ceramic coffee mug remains on its side, brown coffee spill dried into beautiful branching patterns on the cream papers - visible on the desk as her reference and muse. Succulent in terracotta pot on left corner. MOCHI the fluffy orange tabby cat with white paws and amber eyes is curled contentedly on the dry right corner of the desk near Maya's elbow, eyes half-closed in satisfaction. Large window behind with sheer white curtains, late afternoon golden light now feeling warm and magical rather than stagnant, dust motes dancing. Warm beige walls, exposed brick on left, tall bookshelf with colorful books behind, amber floor lamp glowing in far right corner. The mood is creative flow achieved, cozy inspiration, beautiful accident. Warm indie film aesthetic, 35mm, shallow depth of field keeping Maya and the coffee pattern sharp. Photorealistic. Fictional adult character, modest attire, safe for all audiences</blockquote>
 
 ---
 
@@ -579,9 +581,9 @@ If the user provides reference images alongside their concept:
     def is_development(self) -> bool:
         return self.ENVIRONMENT.lower() == "development"
 
-    def get_video_quick_prompt(self, user_query: str) -> str:
-        """Get the video quick prompt with user query."""
-        return self.VIDEO_QUICK_PROMPT.format(user_query=user_query)
+    def get_video_prompt(self, user_query: str) -> str:
+        """Get the video prompt with user query."""
+        return self.VIDEO_PROMPT.format(user_query=user_query)
 
     def get_image_generation_prompt(self, user_query: str) -> str:
         """Get the standalone image generation prompt with user query."""

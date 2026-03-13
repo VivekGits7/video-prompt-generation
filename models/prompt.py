@@ -13,11 +13,20 @@ class PromptHistory:
         self.user_id = kwargs.get("user_id")
         self.query = kwargs.get("query")
         self.prompt_type = kwargs.get("prompt_type", "video")
-        self.response = kwargs.get("response", {})
-        self.attachments = kwargs.get("attachments", [])
         self.input_tokens = kwargs.get("input_tokens", 0)
         self.output_tokens = kwargs.get("output_tokens", 0)
         self.created_at = kwargs.get("created_at")
+
+        # Handle JSONB fields — asyncpg may return as dict or string
+        response = kwargs.get("response", {})
+        if isinstance(response, str):
+            response = json.loads(response)
+        self.response = response if isinstance(response, dict) else {}
+
+        attachments = kwargs.get("attachments", [])
+        if isinstance(attachments, str):
+            attachments = json.loads(attachments)
+        self.attachments = attachments if isinstance(attachments, list) else []
 
     # ==================== CLASS METHODS (FINDERS) ====================
 
